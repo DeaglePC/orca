@@ -16,6 +16,7 @@ import { MobileNativeChatWorkerApprovalReceipts } from '../messages/MobileNative
 import { useMobileFoldedIntoBotRequest } from '../bot-cards/mobile-bot-request-folded-mail'
 import { MOBILE_NATIVE_CHAT_GAP, mobileNativeChatTurnDiffGap } from './mobile-native-chat-row-gaps'
 import { deriveNativeChatRowContent } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
+import { withoutCodexGenuiMessageBlocks } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-codex-genui-blocks'
 import { MobileNativeChatQuietTurnContext } from '../message-content/MobileNativeChatAnswerProse'
 import {
   resolveMobileNativeChatRowProps,
@@ -98,7 +99,7 @@ export const MobileNativeChatRowContent = memo(function MobileNativeChatRowConte
     props.withoutMeta !== true &&
     !props.receipt &&
     !mobileNativeChatRowIsBarOnly(props) &&
-    deriveNativeChatRowContent(message.blocks).hasText
+    deriveNativeChatRowContent(withoutCodexGenuiMessageBlocks(message)).hasText
   const quietTurn = useMemo(
     () => ({ inAutomationTurn: inAutomationTurn === true, inActingTurn: inActingTurn === true }),
     [inAutomationTurn, inActingTurn]

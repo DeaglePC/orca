@@ -15,6 +15,7 @@ import {
   nativeChatTurnFoldRow
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-turn-fold'
 import { nativeChatRowRendersContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
+import { withoutCodexGenuiMessageBlocks } from '../../../../../../shared/native-chat/transcript/messages/native-chat-codex-genui-blocks'
 import { drawsNonSuppressedUsageLimitRow } from './native-chat-usage-limit-notice-row'
 import { nativeChatMarkdownImageSources } from '../../markdown/native-chat-markdown-image-sources'
 import { NATIVE_CHAT_SUBAGENT_HEAD_PX } from '../../viewport/virtualization/native-chat-row-height-estimate'
@@ -241,7 +242,8 @@ export function buildNativeChatTranscript(
       receipt !== undefined ||
       (!folded &&
         message.mergedInto === undefined &&
-        (isNativeChatOrcaCard(message) || nativeChatRowRendersContent(message.blocks)) &&
+        (isNativeChatOrcaCard(message) ||
+          nativeChatRowRendersContent(withoutCodexGenuiMessageBlocks(message))) &&
         drawsNonSuppressedUsageLimitRow(message, usageLimitNoticeDraws) &&
         message.id !== liveReasoningId)
     if (drawsRow || status || turnDiff || openedPullRequests) {

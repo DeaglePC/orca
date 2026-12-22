@@ -8,6 +8,10 @@ import { selectActiveToolCall } from '../../../../../../src/shared/native-chat/t
 import * as Chat from '../../../../../../src/shared/native-chat/native-chat-types'
 import { withoutSubagentGroupTwins } from '../../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-summary'
 import { deriveNativeChatRowContent } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
+import {
+  trailingVisibleBlockAfterCodexGenui,
+  withoutCodexGenuiMessageBlocks
+} from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-codex-genui-blocks'
 import { MobileNativeChatReasoningRow } from '../message-content/MobileNativeChatReasoningRow'
 import { useMobileNativeChatRunAsides } from '../use-mobile-native-chat-run-asides'
 import { mobileNativeChatRowId } from '../viewport/mobile-native-chat-reading-place'
@@ -100,7 +104,8 @@ function MobileNativeChatMessageImpl({
   const foldedIntoRequest = foldedIntoRequestProp ?? foldedFromStore
   const isUser = message.role === 'user' && !agentFrom
   const isReasoning = message.role === 'reasoning'
-  const { prose, tools: blocksOfTools } = splitNativeChatBlocks(message.blocks)
+  const displayBlocks = withoutCodexGenuiMessageBlocks(message)
+  const { prose, tools: blocksOfTools } = splitNativeChatBlocks(displayBlocks)
   const { asks, unansweredAsks, work: ownTools } = nativeChatAskRunBlocks(blocksOfTools)
   const { openActions: openSheet } = useContext(MobileNativeChatRowOverlaysContext)
   const run = useMemo(() => (workRun ? nativeChatWorkRunEntries(workRun) : null), [workRun])
@@ -114,11 +119,11 @@ function MobileNativeChatMessageImpl({
   })
   // Asks and prose read no files, so the run's own blocks or this message's give the same images.
   const viewedImages = useMemo(
-    () => nativeChatToolRunViewedImages(run?.blocks ?? message.blocks),
-    [run, message.blocks]
+    () => nativeChatToolRunViewedImages(run?.blocks ?? displayBlocks),
+    [run, displayBlocks]
   )
   // Task rows replace their plain-text twins, which the host writes for readers without task blocks.
-  const { backgroundTasks } = deriveNativeChatRowContent(message.blocks)
+  const { backgroundTasks } = deriveNativeChatRowContent(displayBlocks)
   const drawnProse = isReasoning
     ? []
     : withoutSubagentGroupTwins(
@@ -155,7 +160,7 @@ function MobileNativeChatMessageImpl({
   const renderVisual = useContext(MobileNativeChatVisualContext) ?? undefined
   const growingBlock =
     message.role === 'assistant' && mayStillGrow && activeTurnIsWorking === true
-      ? message.blocks.at(-1)
+      ? trailingVisibleBlockAfterCodexGenui(message, displayBlocks)
       : undefined
 
   const statusRow = turnStatus ? (
@@ -219,7 +224,7 @@ function MobileNativeChatMessageImpl({
     )
   }
   if (isReasoning && !workRun) {
-    const markdown = deriveNativeChatRowContent(message.blocks).markdown
+    const markdown = deriveNativeChatRowContent(displayBlocks).markdown
     const draws = markdown.trim().length > 0 && !reasoningIsLive
     return withStatus(
       draws && (

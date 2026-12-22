@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { nativeChatMessageCopyText } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-message-copy-text'
 import { deriveNativeChatRowContent } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
+import { withoutCodexGenuiMessageBlocks } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-codex-genui-blocks'
 import { MobileNativeChatResponseActions } from '../message-actions/MobileNativeChatResponseActions'
 import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-native-chat-row-overlays'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
@@ -23,7 +24,7 @@ export function MobileNativeChatMessageMeta({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const { openActions } = useContext(MobileNativeChatRowOverlaysContext)
-  const content = deriveNativeChatRowContent(message.blocks)
+  const content = deriveNativeChatRowContent(withoutCodexGenuiMessageBlocks(message))
   if (message.role !== 'user' && !content.hasText && !content.hasImages) {
     // A row of tool work alone says nothing to act on; an image or visual reply still has ⋯.
     return null

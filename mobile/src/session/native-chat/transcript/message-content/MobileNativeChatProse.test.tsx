@@ -94,3 +94,51 @@ describe('MobileNativeChatProse sent text attachments', () => {
     expect(mobileNativeChatDisplayCopyText(message)).toBe(raw)
   })
 })
+
+describe('MobileNativeChatProse Codex genui blocks', () => {
+  const genuiBlock =
+    '\uE200genui\uE202{"display_automation":{"automation_id":"Automation_example"}}\uE201'
+
+  it('strips complete genui blocks from assistant prose and copy text while leaving user messages and code untouched', () => {
+    const assistantRaw = `Reminder scheduled.\n${genuiBlock}`
+    const assistantMessage: NativeChatMessage = {
+      id: 'msg-assistant',
+      role: 'assistant',
+      source: 'transcript',
+      timestamp: 1,
+      blocks: [{ type: 'text', text: assistantRaw }]
+    }
+    act(() => {
+      renderer = create(
+        <Prose block={assistantMessage.blocks[0]!} fontScale={1} text={assistantRaw} />
+      )
+    })
+    expect(
+      renderer!.root
+        .findAll((node) => String(node.type) === 'MobileNativeChatMarkdown')
+        .map((node) => node.props.content)
+    ).toEqual(['Reminder scheduled.'])
+    expect(mobileNativeChatDisplayCopyText(assistantMessage)).toBe('Reminder scheduled.')
+
+    const fencedRaw = `\`\`\`\n${genuiBlock}\n\`\`\``
+    act(() => {
+      renderer?.unmount()
+      renderer = create(
+        <Prose block={{ type: 'text', text: fencedRaw }} fontScale={1} text={fencedRaw} />
+      )
+    })
+    expect(
+      renderer!.root
+        .findAll((node) => String(node.type) === 'MobileNativeChatMarkdown')
+        .map((node) => node.props.content)
+    ).toEqual([fencedRaw])
+
+    const userMessage = renderSent(assistantRaw)
+    expect(
+      renderer!.root
+        .findAll((node) => String(node.type) === 'MobileNativeChatMarkdown')
+        .map((node) => node.props.content)
+    ).toEqual([assistantRaw])
+    expect(mobileNativeChatDisplayCopyText(userMessage)).toBe(assistantRaw)
+  })
+})

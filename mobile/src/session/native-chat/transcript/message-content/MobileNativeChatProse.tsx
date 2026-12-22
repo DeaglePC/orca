@@ -14,6 +14,7 @@ import {
 } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { isAgentSessionHostStatusPresentation } from '../../../../../../src/shared/agent-session/view/agent-session-host-status-rows'
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
+import { withoutCodexGenuiBlocks } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-codex-genui-blocks'
 import { stripNativeChatAttachmentTokens } from '../../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
 import { MobileNativeChatMarkdownRowKeyContext } from '../viewport/mobile-native-chat-disclosure-store'
 import { ImageAttachment } from './MobileNativeChatImageAttachment'
@@ -132,13 +133,14 @@ export function Prose({
         />
       ) : null
     }
+    const shownText = withoutCodexGenuiBlocks(text)
     return (
       <MobileNativeChatMarkdownRowKeyContext.Provider value={rowKey}>
         <MobileNativeChatMarkdown
           content={
             renderVisual && (growing || revealing)
-              ? withoutPendingNativeChatVisualDirectiveTail(text)
-              : text
+              ? withoutPendingNativeChatVisualDirectiveTail(shownText)
+              : shownText
           }
           growing={growing || revealing}
           streaming={growing || revealing}

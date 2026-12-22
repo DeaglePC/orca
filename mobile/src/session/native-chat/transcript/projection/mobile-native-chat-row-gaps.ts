@@ -7,6 +7,7 @@ import {
   deriveNativeChatRowContent,
   isBlankTextBlock
 } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
+import { withoutCodexGenuiMessageBlocks } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-codex-genui-blocks'
 import { withoutSubagentGroupTwins } from '../../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-summary'
 import { withoutBackgroundTaskRows } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-background-task-row'
 import { nativeChatWorkRunEntries } from '../../../../../../src/shared/native-chat/transcript/folding/native-chat-work-run'
@@ -72,12 +73,13 @@ export function mobileNativeChatRowParts(
     return { lead: 'line', lines: false }
   }
   const agentFrom = message.role === 'user' || message.agentStart ? message.from : undefined
-  const { prose, tools: ownTools } = splitNativeChatBlocks(message.blocks)
+  const displayBlocks = withoutCodexGenuiMessageBlocks(message)
+  const { prose, tools: ownTools } = splitNativeChatBlocks(displayBlocks)
   const { asks, work } = nativeChatAskRunBlocks(ownTools)
   const tools = workRun ? nativeChatWorkRunEntries(workRun).blocks : work
   const backgroundTasks = isReasoning
     ? []
-    : deriveNativeChatRowContent(message.blocks).backgroundTasks
+    : deriveNativeChatRowContent(displayBlocks).backgroundTasks
   const lines = backgroundTasks.length > 0 || asks.length > 0 || tools.length > 0
   if (agentFrom || nativeChatMessageDrawsOneLineRow(message)) {
     return { lead: 'line', lines }
@@ -161,7 +163,8 @@ export function mobileNativeChatContentEdges(
   }
   if (message.role === 'reasoning' && !row.workRun) {
     const draws =
-      deriveNativeChatRowContent(message.blocks).markdown.trim().length > 0 && !row.liveReasoning
+      deriveNativeChatRowContent(withoutCodexGenuiMessageBlocks(message)).markdown.trim().length >
+        0 && !row.liveReasoning
     return draws ? { top: 'line', bottom: 'line' } : null
   }
   const edges = mobileNativeChatPartsEdges(

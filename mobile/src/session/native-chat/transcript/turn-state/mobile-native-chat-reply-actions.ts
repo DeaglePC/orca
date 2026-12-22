@@ -1,8 +1,9 @@
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { deriveNativeChatRowContent } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
+import { withoutCodexGenuiMessageBlocks } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-codex-genui-blocks'
 
 function speaks(row: NativeChatMessage): boolean {
-  const { hasText, hasImages } = deriveNativeChatRowContent(row.blocks)
+  const { hasText, hasImages } = deriveNativeChatRowContent(withoutCodexGenuiMessageBlocks(row))
   return row.role === 'assistant' && (hasText || hasImages)
 }
 
@@ -55,7 +56,8 @@ export function mobileNativeChatSettledReplyActions(
     .some(
       (row) =>
         row.role === 'user' ||
-        (row.role === 'assistant' && deriveNativeChatRowContent(row.blocks).hasText)
+        (row.role === 'assistant' &&
+          deriveNativeChatRowContent(withoutCodexGenuiMessageBlocks(row)).hasText)
     )
   if (!isWorking || newest < 0 || passed) {
     return indices
